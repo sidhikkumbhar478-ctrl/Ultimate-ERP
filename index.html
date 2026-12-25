@@ -731,13 +731,6 @@
             <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"><\/script>
             <script>window.onload=function(){JsBarcode('#barcode',${JSON.stringify(item.barcode)},{format:'CODE128',displayValue:false,height:65,margin:4});setTimeout(function(){window.print()},300)};<\/script>
             
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("Service worker:", err));
-  });
-}
-</script>
 
 </body></html>`);
             w.document.close();
