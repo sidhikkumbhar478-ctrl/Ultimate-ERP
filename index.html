@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate ERP Professional v8.3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        #login-screen { position: fixed; inset: 0; background: #0f172a; display: flex; align-items: center; justify-content: center; z-index: 9999; }
+        .hidden { display: none !important; }
+        .a4-page { width: 210mm; min-height: 297mm; padding: 15mm; margin: auto; background: white; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+        @media print { .no-print { display: none !important; } .a4-page { box-shadow: none; border: none; margin: 0; width: 100%; } }
+
+        :root{--erp-ink:#172554;--erp-blue:#1d4ed8;--erp-bg:#f4f7fb}
+        body{background:var(--erp-bg)!important;color:#172033}
+        .erp-shell{max-width:1180px;margin:18px auto;padding:0 16px}
+        .erp-top{background:linear-gradient(120deg,#10234f,#1d4ed8);color:#fff;border-radius:22px;padding:20px 22px;box-shadow:0 12px 30px #17255420}
+        .erp-brand{font-size:22px;font-weight:900;letter-spacing:-.6px}
+        .erp-sub{font-size:11px;color:#dbeafe;margin-top:3px}
+        .erp-menu-trigger{display:flex;align-items:center;gap:10px;background:#fff;color:#172554;border-radius:14px;padding:10px 14px;font-weight:900;box-shadow:0 4px 14px #02061722}
+        .erp-menu-trigger .hamburger{font-size:25px;line-height:1;font-weight:900}
+        .erp-menu-overlay{position:fixed;inset:0;background:#0f172a80;z-index:10020;display:none;padding:14px;align-items:flex-start;justify-content:center;overflow-y:auto}
+        .erp-menu-overlay.open{display:flex}
+        .erp-menu-sheet{width:min(100%,620px);margin:12px auto;background:#fff;border-radius:22px;padding:18px;box-shadow:0 24px 70px #02061755;max-height:calc(100dvh - 52px);overflow-y:auto}
+        .erp-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+        .erp-menu-grid button{min-height:76px;border:1px solid #e2e8f0;border-radius:15px;background:#f8fafc;color:#172554;font-size:12px;font-weight:850;padding:10px 6px}
+        .erp-menu-grid button:active{transform:scale(.98);background:#eff6ff}
+        .erp-bottom-nav{position:fixed;z-index:10010;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e2e8f0;box-shadow:0 -6px 22px #0f172a12;display:grid;grid-template-columns:repeat(4,1fr);padding:7px 8px calc(7px + env(safe-area-inset-bottom));}
+        .erp-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#475569;font-size:10px;font-weight:850;padding:5px 2px}
+        .erp-bottom-nav .nav-icon{font-size:20px;line-height:1.1}
+        body{padding-bottom:78px}
+        .erp-section{background:#fff;border:1px solid #e7edf5;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 5px 18px #0f172a08}
+        .erp-section-title{font-size:12px;font-weight:900;color:#64748b;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+        .erp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+        .erp-kpi{background:#fff;border:1px solid #e5eaf2;border-radius:16px;padding:14px;min-width:0}
+        .erp-kpi small{display:block;color:#64748b;font-size:10px;font-weight:800;text-transform:uppercase}
+        .erp-kpi strong{display:block;color:#172554;font-size:20px;font-weight:900;margin-top:5px;overflow-wrap:anywhere}
+        .erp-action{display:flex;flex-wrap:wrap;gap:8px}
+        .erp-action button{border-radius:12px;padding:11px 14px;font-size:11px;font-weight:900}
+        #admin-panel{max-width:1180px!important;margin:14px auto!important;border-radius:18px!important}
+        #module-panel{max-width:1180px!important;border:1px solid #e5eaf2}
+        #bill-print{margin-top:16px!important}
+        @media(max-width:700px){.erp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.erp-top{padding:15px}.erp-kpi strong{font-size:18px}.erp-shell{padding:0 10px}.a4-page{width:100%;min-height:0;padding:12px}.erp-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media print{.erp-top,.erp-menu-overlay,.erp-bottom-nav,.erp-section,#admin-panel,#module-panel{display:none!important}}
+
+    </style>
+
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#172554">
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <div id="login-screen">
+        <div class="bg-white p-10 rounded-3xl shadow-2xl w-80 text-center">
+            <h1 class="text-2xl font-black mb-6 text-slate-800 uppercase">Unlock ERP</h1>
+            <input type="tel" id="userPin" placeholder="Type PIN" maxlength="4" 
+                   class="w-full border-2 border-gray-200 p-4 rounded-xl text-center text-3xl font-bold mb-4 outline-none">
+            <button onclick="handleLogin()" class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl hover:bg-blue-700 active:scale-95 transition">Enter System</button>
+            <p class="mt-4 text-[10px] text-gray-400">Admin: 0000 | Staff: 1234</p>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden">
+        
+        <div id="dashboard-screen" class="erp-shell no-print">
+            <header class="erp-top flex flex-wrap justify-between items-center gap-3">
+                <div>
+                    <div class="erp-brand">ULTIMATE ERP <span class="text-xs font-bold bg-white/15 rounded-lg px-2 py-1 align-middle">v8.3</span></div>
+                    <div class="erp-sub">Billing · Inventory · Customers · Suppliers · Accounts</div>
+                </div>
+                <button class="erp-menu-trigger" onclick="toggleAppMenu(true)" aria-label="Open menu"><span class="hamburger">☰</span><span>MENU</span></button>
+            </header>
+
+            <section class="erp-section">
+                <div class="flex justify-between items-center gap-2 mb-3">
+                    <div><div class="erp-section-title mb-1">Business overview</div><div class="text-xs text-slate-500">Aaj ka business snapshot</div></div>
+                    <div class="text-xs font-bold text-blue-700" id="erpToday"></div>
+                </div>
+                <div class="erp-kpis">
+                    <div class="erp-kpi"><small>Today's Sales</small><strong id="statSale">₹ 0.00</strong></div>
+                    <div class="erp-kpi"><small>Stock Items</small><strong id="statStock">0</strong></div>
+                    <div class="erp-kpi"><small>Customer Due*</small><strong id="statCustomerDue">₹0</strong></div>
+                    <div class="erp-kpi"><small>Supplier Due</small><strong id="statSupplierDue">₹0</strong></div>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-2">*Customer due figure is based on recorded Credit sales less receipts; keep customer names consistent.</p>
+            </section>
+
+
+        </div>
+
+        <div id="admin-panel" class="erp-section max-w-5xl mx-auto mt-4 p-6 bg-white rounded-2xl shadow-sm no-print hidden border border-slate-200">
+            <div class="flex items-center justify-between gap-3 mb-4"><div><h3 class="text-lg font-black text-slate-800">⚙️ Admin Panel</h3><p class="text-xs text-slate-500 mt-1">Excel, Logo, Backup aur Stock Management</p></div><button onclick="showModule('dashboard')" class="bg-slate-100 text-slate-700 rounded-xl px-3 py-2 text-xs font-bold">CLOSE</button></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-slate-50 p-3 rounded-lg">
+                    <label class="text-[9px] font-bold text-gray-500 block">UPLOAD ITEMS (EXCEL)</label>
+                    <input type="file" id="importStock" accept=".xlsx, .xls" class="mt-1 text-xs w-full">
+                    <p id="excelImportStatus" class="text-[10px] text-slate-600 mt-2">Excel upload status: abhi koi file upload nahi hui.</p>
+                    <p class="text-[9px] text-slate-500 mt-1">Wahi file dobara upload karne ki zaroorat nahi. File badalne par updated Excel select karein.</p>
+                </div>
+                <div class="bg-slate-50 p-3 rounded-lg">
+                    <label class="text-[9px] font-bold text-gray-500 block">UPLOAD LOGO (IMAGE)</label>
+                    <input type="file" id="importLogo" accept="image/*" class="mt-1 text-xs w-full">
+                    <label class="text-[9px] font-bold text-gray-500 block mt-3">RESTORE BACKUP (JSON)</label>
+                    <input type="file" id="restoreBackup" accept=".json,application/json" class="mt-1 text-xs w-full">
+                </div>
+                <div class="bg-slate-50 p-3 rounded-lg md:col-span-2">
+                    <label class="text-[9px] font-bold text-gray-500 block mb-2">ADD / UPDATE STOCK ITEM</label>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
+                        <input id="stockName" class="border rounded-lg p-2 text-xs" placeholder="Item name">
+                        <input id="stockHsn" class="border rounded-lg p-2 text-xs" placeholder="HSN/SAC">
+                        <input id="stockCost" type="number" min="0" class="border rounded-lg p-2 text-xs" placeholder="Cost price">
+                        <input id="stockPrice" type="number" min="0" class="border rounded-lg p-2 text-xs" placeholder="Selling price">
+                        <input id="stockQty" type="number" min="0" class="border rounded-lg p-2 text-xs" placeholder="Opening qty">
+                        <input id="stockBarcode" class="border rounded-lg p-2 text-xs" placeholder="Barcode (optional)">
+                    </div>
+                    <button onclick="saveStockItem()" class="mt-2 bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-bold">SAVE STOCK ITEM</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="settings-modal" class="hidden fixed inset-0 z-[10000] bg-slate-950/70 p-3 overflow-y-auto no-print">
+            <div class="max-w-2xl mx-auto my-6 bg-white rounded-2xl shadow-2xl p-5">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-black text-slate-800">⚙️ App Settings</h2>
+                    <button onclick="closeSettings()" class="text-2xl font-bold text-gray-500">×</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <label class="text-xs font-bold">Shop Name<input id="setShopName" class="w-full border rounded-lg p-3 mt-1" placeholder="Your Shop Name"></label>
+                    <label class="text-xs font-bold">Shop Mobile<input id="setShopMobile" class="w-full border rounded-lg p-3 mt-1" placeholder="91XXXXXXXXXX"></label>
+                    <label class="text-xs font-bold md:col-span-2">Shop Address<textarea id="setShopAddress" class="w-full border rounded-lg p-3 mt-1" rows="2"></textarea></label>
+                    <label class="text-xs font-bold">GSTIN<input id="setGstin" class="w-full border rounded-lg p-3 mt-1" placeholder="GSTIN"></label>
+                    <label class="text-xs font-bold">GST Rate (%)<select id="setGstRate" class="w-full border rounded-lg p-3 mt-1"><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></select></label>
+                    <label class="text-xs font-bold">Price Type<select id="setGstMode" class="w-full border rounded-lg p-3 mt-1"><option value="inclusive">Price includes GST</option><option value="exclusive">Add GST to price</option></select></label>
+                    <label class="text-xs font-bold">Invoice Prefix<input id="setInvoicePrefix" class="w-full border rounded-lg p-3 mt-1" placeholder="INV-"></label>
+                    <label class="text-xs font-bold">Next Invoice Number<input id="setNextInvoice" type="number" min="1" class="w-full border rounded-lg p-3 mt-1"></label>
+                    <label class="text-xs font-bold">UPI ID<input id="setUpi" class="w-full border rounded-lg p-3 mt-1" placeholder="name@bank"></label>
+                    <label class="text-xs font-bold">Admin PIN (4 digits)<input id="setAdminPin" type="password" inputmode="numeric" maxlength="4" class="w-full border rounded-lg p-3 mt-1" placeholder="New Admin PIN"></label>
+                    <label class="text-xs font-bold">Staff PIN (4 digits)<input id="setStaffPin" type="password" inputmode="numeric" maxlength="4" class="w-full border rounded-lg p-3 mt-1" placeholder="New Staff PIN"></label>
+                    <label class="text-xs font-bold md:col-span-2">Upload Shop Logo<input id="setLogo" type="file" accept="image/*" class="w-full border rounded-lg p-3 mt-1"></label>
+                </div>
+                <p class="text-[11px] text-amber-700 bg-amber-50 rounded-lg p-3 mt-3">Settings and PINs are saved in this browser/device. Keep regular backups. This local PIN is not server-level security.</p>
+                <div class="flex gap-2 mt-4">
+                    <button onclick="saveSettings()" class="flex-1 bg-blue-600 text-white font-bold p-3 rounded-xl">SAVE SETTINGS</button>
+                    <button onclick="closeSettings()" class="bg-gray-200 font-bold p-3 rounded-xl">CANCEL</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="module-panel" class="hidden max-w-5xl mx-auto my-5 p-5 bg-white rounded-2xl shadow no-print">
+            <div class="flex justify-between items-center mb-4">
+                <h2 id="module-title" class="text-lg font-black">Management</h2>
+                <button onclick="hideModules()" class="bg-slate-200 px-3 py-2 rounded-lg text-xs font-bold">CLOSE</button>
+            </div>
+            <div id="module-content"></div>
+        </div>
+
+        <div id="billing-screen" class="hidden"><div class="erp-shell"><div class="erp-section no-print"><div class="erp-section-title mb-1">Sales desk</div><div class="text-xs text-slate-500">Create invoice, scan items and print or share bill.</div></div><div id="bill-print" class="a4-page mb-20">
+            <div class="flex justify-between items-start border-b-4 border-slate-900 pb-6 mb-8">
+                <div class="flex gap-4 items-center">
+                    <img id="logoDisp" src="" class="h-16 w-16 object-contain hidden border rounded p-1">
+                    <div>
+                        <h1 class="text-4xl font-black italic tracking-tighter">TAX INVOICE</h1>
+                        <p id="invNum" class="text-[10px] text-gray-400 font-mono"></p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <h2 class="text-2xl font-black text-blue-900 uppercase">OFFICIAL STORE</h2>
+                    <p class="text-[10px] text-gray-400 font-bold"></p>
+                    <p id="shopAddressLine" class="text-[10px] text-gray-500"></p>
+                    <p id="invDate" class="text-[9px] text-gray-300"></p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6 text-xs">
+                <label>Customer Name<input id="customerName" class="w-full border rounded p-2 mt-1" placeholder="Customer name"></label>
+                <label>Customer Mobile<input id="customerMobile" class="w-full border rounded p-2 mt-1" placeholder="Mobile number"></label>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-5 text-xs no-print">
+                <label>Discount (₹)<input id="billDiscount" type="number" min="0" value="0" oninput="calculateBill()" class="w-full border rounded p-2 mt-1"></label>
+                <label>Payment Mode<select id="paymentMode" class="w-full border rounded p-2 mt-1"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option><option>Credit</option></select></label>
+                <label>Tax Type<select id="taxType" onchange="calculateBill()" class="w-full border rounded p-2 mt-1"><option value="intra">CGST + SGST</option><option value="inter">IGST</option></select></label>
+            </div>
+            <table class="w-full text-sm mb-10">
+                <thead class="bg-slate-900 text-white text-[10px] uppercase">
+                    <tr>
+                        <th class="p-3 text-left">Description / HSN</th>
+                        <th class="p-3 text-center w-20">Qty</th>
+                        <th class="p-3 text-right">Price</th>
+                        <th class="p-3 text-right">Total</th>
+                        <th class="p-3 no-print w-10"></th>
+                    </tr>
+                </thead>
+                <tbody id="bill-items"></tbody>
+            </table>
+
+            <div class="no-print flex flex-wrap gap-2 items-center"><button onclick="addBillRow()" class="bg-slate-100 text-slate-600 px-4 py-2 rounded-lg font-bold text-[10px]">+ ADD ITEM</button><input id="barcodeEntry" class="border rounded-lg px-3 py-2 text-xs" placeholder="Scan barcode here and press Enter"><button onclick="addByBarcode()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-bold">ADD BARCODE</button><span class="text-[10px] text-gray-400">USB/Bluetooth scanner supported</span></div>
+
+            <div class="flex justify-between mt-16 pt-8 border-t-2 border-slate-100">
+                <div id="bill-qr" class="p-1 border rounded-xl shadow-sm"></div>
+                <div class="w-72 text-right space-y-1">
+                    <div class="flex justify-between text-xs text-gray-400 italic"><span>Taxable Value (Net):</span><span id="taxableVal">₹ 0.00</span></div>
+                    <div class="flex justify-between text-xs text-gray-400 italic"><span id="taxLabel">CGST + SGST:</span><span id="gstVal">₹ 0.00</span></div>
+                    <div class="flex justify-between text-xs text-gray-400 italic border-b pb-2"><span>Discount:</span><span id="discountVal">₹ 0.00</span></div>
+                    <div class="flex justify-between text-4xl font-black text-slate-900 pt-4">
+                        <span>TOTAL:</span><span id="grandTotal">₹ 0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div></div>
+        <div class="max-w-5xl mx-auto my-3 flex flex-wrap justify-end items-center gap-2 no-print px-4">
+            <button onclick="setMode('a4')" class="bg-gray-200 px-3 py-2 rounded-lg text-[10px] font-bold">A4</button>
+            <button onclick="setMode('thermal')" class="bg-gray-200 px-3 py-2 rounded-lg text-[10px] font-bold">80MM</button>
+            <button onclick="sendWA()" class="bg-green-600 text-white px-3 py-2 rounded-lg text-xs font-bold">WHATSAPP</button>
+            <button onclick="generateBill()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-bold shadow">PRINT / SAVE BILL 🖨️</button>
+        </div></div>
+        <div id="app-menu-overlay" class="erp-menu-overlay no-print" onclick="if(event.target===this)toggleAppMenu(false)">
+            <div class="erp-menu-sheet">
+                <div class="flex justify-between items-center mb-4"><div><div class="text-xl font-black text-slate-900">☰ Main Menu</div><p class="text-xs text-slate-500">Choose a section</p></div><button onclick="toggleAppMenu(false)" class="bg-slate-100 rounded-xl px-4 py-2 font-black">✕</button></div>
+                <div class="erp-menu-grid">
+                    <button onclick="menuGo('dashboard')">🏠<br>Dashboard</button>
+                    <button onclick="menuGo('billing')">🧾<br>New Bill</button>
+                    <button onclick="menuGo('history')">📚<br>Sales History</button>
+                    <button onclick="menuGo('customers')">👥<br>Customers</button>
+                    <button onclick="menuGo('stock')">📦<br>Stock</button>
+                    <button onclick="menuGo('admin')">⚙️<br>Admin Panel</button>
+                    <button onclick="menuGo('purchases')">🛒<br>Purchase</button>
+                    <button onclick="menuGo('suppliers')">🏭<br>Suppliers</button>
+                    <button onclick="menuGo('expenses')">💸<br>Expenses</button>
+                    <button onclick="menuGo('reports')">📈<br>Reports</button>
+                    <button onclick="menuGo('returns')">↩️<br>Returns</button>
+                    <button onclick="menuGo('backup')">⬇<br>Backup</button>
+                    <button onclick="menuGo('settings')">⚙️<br>Settings</button>
+                    <button onclick="menuGo('logout')">🔒<br>Log Out</button>
+                </div>
+            </div>
+        </div>
+        <nav class="erp-bottom-nav no-print" aria-label="Quick navigation">
+            <button onclick="menuGo('dashboard')"><span class="nav-icon">🏠</span>Home</button>
+            <button onclick="menuGo('billing')"><span class="nav-icon">🧾</span>New Bill</button>
+            <button onclick="menuGo('stock')"><span class="nav-icon">📦</span>Stock</button>
+            <button onclick="toggleAppMenu(true)"><span class="nav-icon">☰</span>All Menu</button>
+        </nav>
+    </div>
+
+    <script>
+        let INVENTORY = JSON.parse(localStorage.getItem('myStock')) || [];
+        let SALES = JSON.parse(localStorage.getItem('mySales')) || [];
+        let RECEIPTS = JSON.parse(localStorage.getItem('myReceipts')) || [];
+        let EXPENSES = JSON.parse(localStorage.getItem('myExpenses')) || [];
+        let PURCHASES = JSON.parse(localStorage.getItem('myPurchases')) || [];
+        let SUPPLIER_PAYMENTS = JSON.parse(localStorage.getItem('mySupplierPayments')) || [];
+        let SALES_RETURNS = JSON.parse(localStorage.getItem('mySalesReturns')) || [];
+        let PURCHASE_RETURNS = JSON.parse(localStorage.getItem('myPurchaseReturns')) || [];
+        let SETTINGS = JSON.parse(localStorage.getItem('erpSettings')) || {
+            adminPin: "0000", staffPin: "1234", shopName: "OFFICIAL STORE",
+            shopMobile: "", shopAddress: "", gstin: "07SAMPLE1234F1Z5",
+            gstRate: 18, gstMode: "inclusive", invoicePrefix: "INV-",
+            nextInvoice: 1, upi: ""
+        };
+        let currentRole = "";
+        let currentInvoice = "";
+        let qrCode;
+
+        // Excel import tracking: same file content is recognized by its fingerprint.
+        const getExcelImportMeta = () => {
+            try { return JSON.parse(localStorage.getItem('stockExcelImportMeta') || 'null'); }
+            catch (_) { return null; }
+        };
+        function showExcelImportStatus() {
+            const el = document.getElementById('excelImportStatus');
+            if (!el) return;
+            const meta = getExcelImportMeta();
+            el.textContent = meta
+                ? `Last uploaded: ${meta.name || 'Excel file'} (${meta.date || 'date unavailable'}). Same file dobara upload nahi karni.`
+                : 'Excel upload status: abhi koi file upload nahi hui.';
+        }
+        function simpleFileFingerprint(buffer) {
+            // Stable FNV-1a 64-bit fingerprint; works in local HTML files too.
+            const bytes = new Uint8Array(buffer);
+            let hash = 0xcbf29ce484222325n;
+            for (const byte of bytes) {
+                hash ^= BigInt(byte);
+                hash = BigInt.asUintN(64, hash * 0x100000001b3n);
+            }
+            return hash.toString(16).padStart(16, '0');
+        }
+
+        // LOGIN SYSTEM
+        function handleLogin() {
+            const pin = document.getElementById('userPin').value.trim();
+            if (pin === SETTINGS.adminPin) currentRole = "admin";
+            else if (pin === SETTINGS.staffPin) currentRole = "staff";
+            else { alert("Galat PIN!"); return; }
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('admin-panel').classList.add('hidden');
+            startApp();
+        }
+
+        function startApp() {
+            qrCode = new QRCode(document.getElementById("bill-qr"), { width: 85, height: 85 });
+            applyShopDetails();
+            prepareInvoice();
+            updateDashboard();
+            addBillRow();
+            calculateBill();
+        }
+
+        function applyShopDetails() {
+            const h2 = document.querySelector('#bill-print h2');
+            h2.innerText = SETTINGS.shopName || "OFFICIAL STORE";
+            const gstLine = document.querySelector('#bill-print .text-right p:nth-of-type(1)');
+            gstLine.innerText = SETTINGS.gstin ? "GSTIN: " + SETTINGS.gstin : "";
+            const address = document.getElementById('shopAddressLine');
+            if (address) address.innerText = SETTINGS.shopAddress || "";
+            const logo = localStorage.getItem('erpLogo');
+            if (logo) {
+                document.getElementById('logoDisp').src = logo;
+                document.getElementById('logoDisp').classList.remove('hidden');
+            }
+        }
+
+        function prepareInvoice() {
+            currentInvoice = (SETTINGS.invoicePrefix || "INV-") + String(SETTINGS.nextInvoice || 1).padStart(4, "0");
+            document.getElementById('invNum').innerText = currentInvoice;
+            document.getElementById('invDate').innerText = new Date().toLocaleString('en-IN');
+        }
+
+        function openSettings() {
+            if (currentRole !== "admin") { alert("Only Admin can change settings."); return; }
+            document.getElementById('setShopName').value = SETTINGS.shopName || "";
+            document.getElementById('setShopMobile').value = SETTINGS.shopMobile || "";
+            document.getElementById('setShopAddress').value = SETTINGS.shopAddress || "";
+            document.getElementById('setGstin').value = SETTINGS.gstin || "";
+            document.getElementById('setGstRate').value = String(SETTINGS.gstRate ?? 18);
+            document.getElementById('setGstMode').value = SETTINGS.gstMode || "inclusive";
+            document.getElementById('setInvoicePrefix').value = SETTINGS.invoicePrefix || "INV-";
+            document.getElementById('setNextInvoice').value = SETTINGS.nextInvoice || 1;
+            document.getElementById('setUpi').value = SETTINGS.upi || "";
+            document.getElementById('setAdminPin').value = "";
+            document.getElementById('setStaffPin').value = "";
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+        function closeSettings() { document.getElementById('settings-modal').classList.add('hidden'); }
+
+        function saveSettings() {
+            const adminPin = document.getElementById('setAdminPin').value.trim();
+            const staffPin = document.getElementById('setStaffPin').value.trim();
+            if (adminPin && !/^\\d{4}$/.test(adminPin)) { alert("Admin PIN must be exactly 4 digits."); return; }
+            if (staffPin && !/^\\d{4}$/.test(staffPin)) { alert("Staff PIN must be exactly 4 digits."); return; }
+            const next = Number(document.getElementById('setNextInvoice').value);
+            if (!Number.isInteger(next) || next < 1) { alert("Next invoice number must be 1 or higher."); return; }
+            SETTINGS = {
+                ...SETTINGS,
+                shopName: document.getElementById('setShopName').value.trim(),
+                shopMobile: document.getElementById('setShopMobile').value.trim(),
+                shopAddress: document.getElementById('setShopAddress').value.trim(),
+                gstin: document.getElementById('setGstin').value.trim().toUpperCase(),
+                gstRate: Number(document.getElementById('setGstRate').value),
+                gstMode: document.getElementById('setGstMode').value,
+                invoicePrefix: document.getElementById('setInvoicePrefix').value.trim(),
+                nextInvoice: next,
+                upi: document.getElementById('setUpi').value.trim(),
+                adminPin: adminPin || SETTINGS.adminPin,
+                staffPin: staffPin || SETTINGS.staffPin
+            };
+            localStorage.setItem('erpSettings', JSON.stringify(SETTINGS));
+            const logoFile = document.getElementById('setLogo').files[0];
+            const finish = () => { applyShopDetails(); prepareInvoice(); calculateBill(); closeSettings(); alert("Settings saved successfully!"); };
+            if (logoFile) {
+                const reader = new FileReader();
+                reader.onload = e => { localStorage.setItem('erpLogo', e.target.result); finish(); };
+                reader.readAsDataURL(logoFile);
+            } else finish();
+        }
+
+        // BILLING LOGIC
+        function addBillRow() {
+            const tr = document.createElement('tr');
+            tr.className = "border-b hover:bg-slate-50";
+            tr.innerHTML = `
+                <td class="p-3"><input list="stock-list" class="i-name w-full outline-none bg-transparent font-bold" placeholder="Product..." onchange="autoFill(this)"><input class="i-hsn w-full text-[9px] text-gray-400 outline-none bg-transparent" placeholder="HSN/SAC"></td>
+                <td class="p-3"><input type="number" value="1" class="i-qty w-full text-center border rounded" oninput="calculateBill()"></td>
+                <td class="p-3 text-right"><input type="number" value="0" class="i-price w-full text-right outline-none bg-transparent" oninput="calculateBill()"></td>
+                <td class="p-3 text-right font-black i-total">0.00</td>
+                <td class="p-3 text-center no-print"><button onclick="this.parentElement.parentElement.remove();calculateBill();" class="text-red-300 hover:text-red-500 font-bold">✕</button></td>
+            `;
+            document.getElementById('bill-items').appendChild(tr);
+            updateDatalist();
+        }
+
+        function autoFill(input) {
+            const found = INVENTORY.find(i => i.name === input.value || (i.barcode && i.barcode === input.value));
+            if(found) {
+                const row = input.parentElement.parentElement;
+                row.querySelector('.i-price').value = found.price || 0;
+                row.querySelector('.i-hsn').value = found.hsn || "";
+                row.dataset.cost = found.cost || 0;
+                calculateBill();
+            }
+        }
+
+        function calculateBill() {
+            let subtotal = 0;
+            document.querySelectorAll('#bill-items tr').forEach(row => {
+                const q = Math.max(0, parseFloat(row.querySelector('.i-qty').value) || 0);
+                const p = Math.max(0, parseFloat(row.querySelector('.i-price').value) || 0);
+                const line = q * p;
+                row.querySelector('.i-total').innerText = line.toFixed(2);
+                subtotal += line;
+            });
+            const discount = Math.min(subtotal, Math.max(0, Number(document.getElementById('billDiscount')?.value) || 0));
+            const afterDiscount = subtotal - discount;
+            const rate = Math.max(0, Number(SETTINGS.gstRate) || 0) / 100;
+            let taxable, tax, grand;
+            if (SETTINGS.gstMode === "exclusive") {
+                taxable = afterDiscount; tax = taxable * rate; grand = taxable + tax;
+            } else {
+                grand = afterDiscount; taxable = rate ? grand / (1 + rate) : grand; tax = grand - taxable;
+            }
+            const isInter = document.getElementById('taxType')?.value === 'inter';
+            document.getElementById('taxLabel').innerText = isInter ? "IGST:" : "CGST + SGST:";
+            document.getElementById('gstVal').innerText = "₹ " + tax.toFixed(2) + (isInter ? "" : " (₹ " + (tax/2).toFixed(2) + " each)");
+            document.getElementById('discountVal').innerText = "₹ " + discount.toFixed(2);
+            document.getElementById('taxableVal').innerText = "₹ " + taxable.toFixed(2);
+            document.getElementById('grandTotal').innerText = "₹ " + grand.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+            const upi = SETTINGS.upi ? `upi://pay?pa=${encodeURIComponent(SETTINGS.upi)}&pn=${encodeURIComponent(SETTINGS.shopName || "Store")}&am=${grand.toFixed(2)}&cu=INR` : "";
+            if (qrCode) qrCode.makeCode(upi || `Invoice ${currentInvoice} Total INR ${grand.toFixed(2)}`);
+            return {subtotal, discount, taxable, tax, grand};
+        }
+
+        function addByBarcode() {
+            const code = document.getElementById('barcodeEntry').value.trim();
+            if (!code) { alert('Barcode scan karein.'); return; }
+            const item = INVENTORY.find(x => String(x.barcode || '').trim() === code);
+            if (!item) { alert('Barcode stock mein nahi mila. Pehle item ke saath barcode save karein.'); return; }
+            const row = [...document.querySelectorAll('#bill-items tr')].find(r => !r.querySelector('.i-name').value.trim());
+            if (!row) addBillRow();
+            const target = [...document.querySelectorAll('#bill-items tr')].find(r => !r.querySelector('.i-name').value.trim());
+            const useRow = target || document.querySelector('#bill-items tr:last-child');
+            useRow.querySelector('.i-name').value = item.name;
+            autoFill(useRow.querySelector('.i-name'));
+            document.getElementById('barcodeEntry').value = '';
+            document.getElementById('barcodeEntry').focus();
+        }
+
+        // ACTIONS
+        function generateBill() {
+            const rows = [...document.querySelectorAll('#bill-items tr')].filter(r => r.querySelector('.i-name').value.trim() && Number(r.querySelector('.i-qty').value) > 0);
+            if (!rows.length) { alert("Please add at least one item."); return; }
+            const totals = calculateBill();
+            for (const row of rows) {
+                const name = row.querySelector('.i-name').value.trim();
+                const item = INVENTORY.find(x => x.name.toLowerCase() === name.toLowerCase());
+                const qty = Number(row.querySelector('.i-qty').value) || 0;
+                if (item && Number(item.qty || 0) < qty) {
+                    if (!confirm(`${name} stock is ${item.qty || 0}. Continue without stock validation?`)) return;
+                }
+            }
+            if (confirm("Confirm Print & Save?")) {
+                const items = rows.map(row => {
+                    const name = row.querySelector('.i-name').value.trim();
+                    const qty = Number(row.querySelector('.i-qty').value) || 0;
+                    const price = Number(row.querySelector('.i-price').value) || 0;
+                    const item = INVENTORY.find(x => x.name.toLowerCase() === name.toLowerCase());
+                    if (item) item.qty = Math.max(0, Number(item.qty || 0) - qty);
+                    return {name, hsn: row.querySelector('.i-hsn').value, qty, price, cost: Number(item?.cost || row.dataset.cost || 0), total: qty*price};
+                });
+                const t = calculateBill();
+                SALES.push({
+                    id: Date.now(), invoice: currentInvoice, amount: t.grand, subtotal: t.subtotal,
+                    discount: t.discount, taxable: t.taxable, tax: t.tax,
+                    customer: document.getElementById('customerName').value.trim(),
+                    mobile: document.getElementById('customerMobile').value.trim(),
+                    payment: document.getElementById('paymentMode').value,
+                    items, costTotal: items.reduce((sum, x) => sum + x.cost*x.qty, 0),
+                    time: new Date().toISOString()
+                });
+                localStorage.setItem('mySales', JSON.stringify(SALES));
+                localStorage.setItem('myStock', JSON.stringify(INVENTORY));
+                SETTINGS.nextInvoice = Number(SETTINGS.nextInvoice || 1) + 1;
+                localStorage.setItem('erpSettings', JSON.stringify(SETTINGS));
+                window.print();
+                setTimeout(() => location.reload(), 1200);
+            }
+        }
+
+        function sendWA() {
+            const num = prompt("Customer WhatsApp Number (country code ke saath, jaise 91...):");
+            if(!num) return;
+            let msg = `*${SETTINGS.shopName || "Store"}*\\n${SETTINGS.shopAddress || ""}\\nInvoice: ${currentInvoice}\\n------------------\\n`;
+            document.querySelectorAll('#bill-items tr').forEach(row => {
+                msg += `• ${row.querySelector('.i-name').value} (x${row.querySelector('.i-qty').value}): ₹${row.querySelector('.i-total').innerText}\\n`;
+            });
+            msg += `------------------\\nGST: ${document.getElementById('gstVal').innerText}\\n*TOTAL: ${document.getElementById('grandTotal').innerText}*`;
+            window.open(`https://wa.me/${num.replace(/\\D/g,'')}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function createBackup() {
+            const blob = new Blob([JSON.stringify({inv: INVENTORY, sales: SALES, receipts: RECEIPTS, expenses: EXPENSES, purchases: PURCHASES, supplierPayments: SUPPLIER_PAYMENTS, salesReturns: SALES_RETURNS, purchaseReturns: PURCHASE_RETURNS, settings: SETTINGS, logo: localStorage.getItem('erpLogo') || "", stockExcelImportMeta: getExcelImportMeta()}, null, 2)], {type: 'application/json'});
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = "ERP_Full_Backup.json"; a.click();
+        }
+
+        function toggleAppMenu(open) {
+            const el=document.getElementById('app-menu-overlay');
+            if(el) el.classList.toggle('open', !!open);
+        }
+        function menuGo(target) {
+            toggleAppMenu(false);
+            if(target==='billing'){showBilling();return;}
+            if(target==='admin'){showExcelTools();return;}
+            if(target==='backup'){createBackup();return;}
+            if(target==='settings'){openSettings();return;}
+            if(target==='logout'){if(confirm('Log out from ERP?')) location.reload();return;}
+            showModule(target);
+        }
+        function showBilling() {
+            hideModules();
+            document.getElementById('dashboard-screen').classList.add('hidden');
+            document.getElementById('admin-panel').classList.add('hidden');
+            document.getElementById('billing-screen').classList.remove('hidden');
+            window.scrollTo({top:0,behavior:'smooth'});
+        }
+        function showExcelTools() {
+            if (currentRole !== 'admin') { alert('Admin Panel sirf Admin ke liye hai.'); return; }
+            hideModules();
+            document.getElementById('dashboard-screen').classList.add('hidden');
+            document.getElementById('billing-screen').classList.add('hidden');
+            document.getElementById('admin-panel').classList.remove('hidden');
+            document.getElementById('admin-panel').scrollIntoView({behavior:'smooth', block:'start'});
+        }
+        function updateOverviewCards() {
+            const money = n => '₹' + Number(n || 0).toLocaleString('en-IN',{maximumFractionDigits:0});
+            const credit = SALES.filter(x=>x.payment==='Credit').reduce((a,x)=>a+Number(x.amount||0),0);
+            const received = RECEIPTS.reduce((a,x)=>a+Number(x.amount||0),0);
+            const purchases = PURCHASES.reduce((a,x)=>a+Number(x.total||0),0);
+            const paid = PURCHASES.reduce((a,x)=>a+Number(x.paid||0),0) + SUPPLIER_PAYMENTS.reduce((a,x)=>a+Number(x.amount||0),0);
+            const set = (id,val) => { const el=document.getElementById(id); if(el) el.textContent=val; };
+            set('statStock', INVENTORY.length.toLocaleString('en-IN'));
+            set('statCustomerDue', money(Math.max(0,credit-received)));
+            set('statSupplierDue', money(Math.max(0,purchases-paid)));
+            set('erpToday', new Date().toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}));
+        }
+        function showModule(which) {
+            document.getElementById('billing-screen').classList.add('hidden');
+            document.getElementById('admin-panel').classList.add('hidden');
+            if (which === 'dashboard') {
+                hideModules();
+                document.getElementById('dashboard-screen').classList.remove('hidden');
+                window.scrollTo({top:0,behavior:'smooth'});
+                return;
+            }
+            document.getElementById('dashboard-screen').classList.add('hidden');
+            originalShowModule(which);
+        }
+
+        function updateDashboard() {
+            const today = new Date().toDateString();
+            const todaySum = SALES.filter(l => new Date(l.time || l.id).toDateString() === today).reduce((s, l) => s + Number(l.amount || 0), 0);
+            document.getElementById('statSale').innerText = "₹ " + todaySum.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+            updateOverviewCards();
+        }
+
+        function updateDatalist() {
+            let dl = document.getElementById('stock-list');
+            if(!dl) { dl = document.createElement('datalist'); dl.id = "stock-list"; document.body.appendChild(dl); }
+            dl.innerHTML = INVENTORY.map(i => `<option value="${escapeHtml(i.name)}">`).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const b=document.getElementById('barcodeEntry');
+            if(b) b.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); addByBarcode(); }});
+            showExcelImportStatus();
+        });
+
+        // ADMIN FILE UPLOADS
+        document.getElementById('importStock').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const fingerprint = simpleFileFingerprint(ev.target.result);
+                    const previous = getExcelImportMeta();
+
+                    if (previous && previous.fingerprint === fingerprint) {
+                        alert("Ye Excel file pehle se upload hai. Koi change nahi mila, isliye dobara import nahi kiya. ✅");
+                        e.target.value = "";
+                        return;
+                    }
+
+                    const wb = XLSX.read(ev.target.result, {type:'array'});
+                    if (!wb.SheetNames || !wb.SheetNames.length) throw new Error("Excel sheet nahi mili.");
+                    const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+                    if (!data.length) throw new Error("Excel file mein item data nahi mila.");
+
+                    const imported = data
+                        .filter(i => (i.Item || i.Name))
+                        .map(i => ({
+                            name: String(i.Item || i.Name).trim(),
+                            hsn: i.HSN || i.Hsn || "",
+                            cost: Number(i.Cost || i.CostPrice || 0),
+                            price: Number(i.Price || i.SellingPrice || 0),
+                            qty: Number(i.Qty || i.Stock || 0),
+                            barcode: String(i.Barcode || i.barcode || '')
+                        }));
+
+                    if (!imported.length) throw new Error("Item/Name column ke saath koi valid item nahi mila.");
+
+                    const keyFor = item => {
+                        const barcode = String(item.barcode || '').trim().toLowerCase();
+                        return barcode ? 'b:' + barcode : 'n:' + String(item.name || '').trim().toLowerCase();
+                    };
+                    const seen = new Set();
+                    for (const item of imported) {
+                        const key = keyFor(item);
+                        if (seen.has(key)) throw new Error('Excel mein duplicate Barcode/Item name mila: ' + item.name);
+                        seen.add(key);
+                    }
+                    const existingByKey = new Map(INVENTORY.map(item => [keyFor(item), item]));
+                    let added = 0, updated = 0;
+                    const merged = INVENTORY.map(item => ({...item}));
+                    for (const incoming of imported) {
+                        const key = keyFor(incoming);
+                        const idx = merged.findIndex(item => keyFor(item) === key);
+                        if (idx >= 0) {
+                            // Update master details, but never overwrite live stock quantity from Excel.
+                            merged[idx] = {...merged[idx], name: incoming.name, hsn: incoming.hsn,
+                                cost: incoming.cost, price: incoming.price,
+                                barcode: incoming.barcode || merged[idx].barcode || ''};
+                            updated++;
+                        } else {
+                            merged.push({...incoming});
+                            added++;
+                        }
+                    }
+                    const isUpdate = !!previous;
+                    const message = `${imported.length} Excel items milay.\\n\\n${added} naye items add honge.\\n${updated} existing items ke details update honge.\\nExisting stock quantity aur Excel mein na hone wale items safe rahenge.\\n\\nContinue?`;
+                    if (!confirm(message)) {
+                        e.target.value = "";
+                        return;
+                    }
+
+                    INVENTORY = merged;
+                    localStorage.setItem('myStock', JSON.stringify(INVENTORY));
+                    localStorage.setItem('stockExcelImportMeta', JSON.stringify({
+                        fingerprint,
+                        name: file.name,
+                        date: new Date().toLocaleString()
+                    }));
+                    alert(`Excel import complete! ${added} naye items add, ${updated} existing items update hue. Current stock quantity safe rakhi gayi. ✅`);
+                    location.reload();
+                } catch (err) {
+                    alert("Excel import nahi ho payi: " + (err.message || "File check karein."));
+                    e.target.value = "";
+                }
+            };
+            reader.onerror = () => alert("Excel file read nahi ho payi. Dobara try karein.");
+            reader.readAsArrayBuffer(file);
+        });
+
+        document.getElementById('importLogo').addEventListener('change', function(e) {
+            const reader = new FileReader();
+            reader.onload = (ev) => { localStorage.setItem('erpLogo', ev.target.result); document.getElementById('logoDisp').src = ev.target.result; document.getElementById('logoDisp').classList.remove('hidden'); };
+            reader.readAsDataURL(e.target.files[0]);
+        });
+
+        document.getElementById('restoreBackup').addEventListener('change', (e) => {
+            const file = e.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (!confirm("Restore backup? Current app data will be replaced.")) return;
+                    INVENTORY = Array.isArray(data.inv) ? data.inv : [];
+                    SALES = Array.isArray(data.sales) ? data.sales : [];
+                    RECEIPTS = Array.isArray(data.receipts) ? data.receipts : [];
+                    EXPENSES = Array.isArray(data.expenses) ? data.expenses : [];
+                    PURCHASES = Array.isArray(data.purchases) ? data.purchases : [];
+                    SUPPLIER_PAYMENTS = Array.isArray(data.supplierPayments) ? data.supplierPayments : [];
+                    SALES_RETURNS = Array.isArray(data.salesReturns) ? data.salesReturns : [];
+                    PURCHASE_RETURNS = Array.isArray(data.purchaseReturns) ? data.purchaseReturns : [];
+                    if (data.settings) SETTINGS = {...SETTINGS, ...data.settings};
+                    localStorage.setItem('myStock', JSON.stringify(INVENTORY));
+                    localStorage.setItem('mySales', JSON.stringify(SALES));
+                    localStorage.setItem('myReceipts', JSON.stringify(RECEIPTS));
+                    localStorage.setItem('myExpenses', JSON.stringify(EXPENSES));
+                    localStorage.setItem('myPurchases', JSON.stringify(PURCHASES));
+                    localStorage.setItem('mySupplierPayments', JSON.stringify(SUPPLIER_PAYMENTS));
+                    localStorage.setItem('mySalesReturns', JSON.stringify(SALES_RETURNS));
+                    localStorage.setItem('myPurchaseReturns', JSON.stringify(PURCHASE_RETURNS));
+                    localStorage.setItem('erpSettings', JSON.stringify(SETTINGS));
+                    if (data.logo) localStorage.setItem('erpLogo', data.logo);
+                    if (data.stockExcelImportMeta) localStorage.setItem('stockExcelImportMeta', JSON.stringify(data.stockExcelImportMeta));
+                    else localStorage.removeItem('stockExcelImportMeta');
+                    alert("Backup restored."); location.reload();
+                } catch(err) { alert("Invalid backup file."); }
+            };
+            reader.readAsText(file);
+        });
+
+
+        function makeUniqueBarcode() {
+            let code;
+            do {
+                code = 'ERP' + String(Date.now()).slice(-8) + String(Math.floor(Math.random()*90)+10);
+            } while (INVENTORY.some(x => String(x.barcode || '').trim() === code));
+            return code;
+        }
+
+        function printBarcodeLabel(index) {
+            const item = INVENTORY[index];
+            if (!item) return;
+            if (!item.barcode) {
+                item.barcode = makeUniqueBarcode();
+                localStorage.setItem('myStock', JSON.stringify(INVENTORY));
+            }
+            const w = window.open('', '_blank', 'width=420,height=320');
+            if (!w) { alert('Print ke liye popup allow karein.'); return; }
+            w.document.write(`<!doctype html><html><head><title>Barcode Label</title>
+            <style>body{font-family:Arial,sans-serif;text-align:center;padding:20px}
+            .label{width:300px;margin:0 auto;padding:12px;border:1px dashed #999}
+            h3{font-size:16px;margin:0 0 8px}svg{max-width:100%;height:75px}
+            p{font-size:12px;margin:5px 0}@media print{body{padding:0}.label{border:0}}</style>
+            </head><body><div class="label"><h3>${escapeHtml(item.name)}</h3>
+            <svg id="barcode"></svg><p>${escapeHtml(item.barcode)}</p>
+            <p>Price: ₹${Number(item.price||0).toFixed(2)}</p></div>
+            <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"><\/script>
+            <script>window.onload=function(){JsBarcode('#barcode',${JSON.stringify(item.barcode)},{format:'CODE128',displayValue:false,height:65,margin:4});setTimeout(function(){window.print()},300)};<\/script>
+            
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("Service worker:", err));
+  });
+}
+</script>
+
+</body></html>`);
+            w.document.close();
+        }
+
+        function saveStockItem() {
+            if (currentRole !== "admin") { alert("Only Admin can manage stock."); return; }
+            const name = document.getElementById('stockName').value.trim();
+            if (!name) { alert("Enter item name."); return; }
+            const item = {
+                name, hsn: document.getElementById('stockHsn').value.trim(),
+                cost: Math.max(0, Number(document.getElementById('stockCost').value)||0),
+                price: Math.max(0, Number(document.getElementById('stockPrice').value)||0),
+                qty: Math.max(0, Number(document.getElementById('stockQty').value)||0),
+                barcode: document.getElementById('stockBarcode').value.trim() || makeUniqueBarcode()
+            };
+            const idx = INVENTORY.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+            if (idx >= 0) INVENTORY[idx] = {...INVENTORY[idx], ...item}; else INVENTORY.push(item);
+            localStorage.setItem('myStock', JSON.stringify(INVENTORY));
+            ['stockName','stockHsn','stockCost','stockPrice','stockQty','stockBarcode'].forEach(id => document.getElementById(id).value = '');
+            updateDatalist(); alert("Stock item saved.");
+            showModule('stock');
+        }
+
+        function originalShowModule(which) {
+            const panel = document.getElementById('module-panel');
+            const content = document.getElementById('module-content');
+            panel.classList.remove('hidden');
+            if (which === 'stock') {
+                document.getElementById('module-title').innerText = '📦 Stock Management';
+                content.innerHTML = `<p class="text-xs text-gray-500 mb-3">Admin can add or edit items in the Admin panel. Current stock:</p>
+                <input id="stockSearch" oninput="filterStockRows()" class="w-full border border-slate-300 rounded-xl p-3 mb-3 text-sm" placeholder="🔎 Search item name or scan/type barcode...">
+                <div class="erp-action mb-3"><button onclick="downloadStockExcel()" class="bg-emerald-700 text-white">⬇ DOWNLOAD STOCK EXCEL</button><button onclick="printReport('stock')" class="bg-slate-700 text-white">⬇ STOCK PDF</button></div>
+                <div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="bg-slate-100"><th class="p-2 text-left">Item</th><th class="p-2">HSN</th><th class="p-2">Cost</th><th class="p-2">Selling</th><th class="p-2">Qty</th><th class="p-2">Barcode</th><th class="p-2">Label</th></tr></thead><tbody>
+                ${INVENTORY.map(i=>`<tr class="border-b stock-row" data-search="${escapeHtml((i.name+' '+(i.barcode||'')).toLowerCase())}"><td class="p-2">${escapeHtml(i.name)}</td><td class="p-2">${escapeHtml(i.hsn||'')}</td><td class="p-2 text-right">₹${Number(i.cost||0).toFixed(2)}</td><td class="p-2 text-right">₹${Number(i.price||0).toFixed(2)}</td><td class="p-2 text-right">${Number(i.qty||0)}</td><td class="p-2">${escapeHtml(i.barcode||'-')}</td><td class="p-2 text-center"><button onclick="printBarcodeLabel(${INVENTORY.indexOf(i)})" class="bg-blue-600 text-white rounded px-2 py-1">Print</button></td></tr>`).join('')}
+                </tbody></table></div>`;
+            } else if (which === 'history') {
+                document.getElementById('module-title').innerText = '🧾 Sales History';
+                content.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="bg-slate-100"><th class="p-2">Invoice</th><th class="p-2">Date</th><th class="p-2 text-left">Customer</th><th class="p-2">Payment</th><th class="p-2 text-right">Amount</th><th class="p-2">Bill</th></tr></thead><tbody>
+                ${[...SALES].reverse().map(x=>`<tr class="border-b"><td class="p-2">${escapeHtml(x.invoice||'')}</td><td class="p-2">${new Date(x.time||x.id).toLocaleDateString('en-IN')}</td><td class="p-2">${escapeHtml(x.customer||'Walk-in')}</td><td class="p-2">${escapeHtml(x.payment||'-')}</td><td class="p-2 text-right">₹${Number(x.amount||0).toFixed(2)}</td><td class="p-2"><button onclick="viewSavedBill(${Number(x.id)})" class="bg-blue-600 text-white rounded px-2 py-1">VIEW / PRINT</button></td></tr>`).join('')}
+                </tbody></table></div>`;
+            } else if (which === 'customers') {
+                document.getElementById('module-title').innerText = '👥 Customer Ledger & Payments';
+                const creditSales = SALES.filter(x => x.payment === 'Credit');
+                const names = [...new Set(creditSales.map(x => (x.customer || 'Walk-in').trim()))];
+                const rows = names.map(name => {
+                    const sold = creditSales.filter(x => (x.customer || 'Walk-in').trim() === name).reduce((a,x)=>a+Number(x.amount||0),0);
+                    const paid = RECEIPTS.filter(x => x.customer === name).reduce((a,x)=>a+Number(x.amount||0),0);
+                    return {name, sold, paid, due: Math.max(0,sold-paid)};
+                });
+                content.innerHTML = `
+                <div class="bg-cyan-50 rounded-xl p-3 mb-4">
+                    <h3 class="font-bold text-sm mb-2">Receive Customer Payment</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+                        <input id="receiptCustomer" list="customer-list" class="border rounded-lg p-2 text-xs" placeholder="Customer name">
+                        <input id="receiptAmount" type="number" min="0.01" step="0.01" class="border rounded-lg p-2 text-xs" placeholder="Amount ₹">
+                        <select id="receiptMode" class="border rounded-lg p-2 text-xs"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Card</option></select>
+                        <button onclick="recordReceipt()" class="bg-cyan-700 text-white rounded-lg p-2 text-xs font-bold">SAVE PAYMENT</button>
+                    </div>
+                    <datalist id="customer-list">${names.map(n=>`<option value="${escapeHtml(n)}">`).join('')}</datalist>
+                </div>
+                <div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="bg-slate-100"><th class="p-2 text-left">Customer</th><th class="p-2 text-right">Credit Sales</th><th class="p-2 text-right">Received</th><th class="p-2 text-right">Balance Due</th></tr></thead><tbody>
+                ${rows.map(r=>`<tr class="border-b"><td class="p-2">${escapeHtml(r.name)}</td><td class="p-2 text-right">₹${r.sold.toFixed(2)}</td><td class="p-2 text-right">₹${r.paid.toFixed(2)}</td><td class="p-2 text-right font-bold text-rose-600">₹${r.due.toFixed(2)}</td></tr>`).join('') || '<tr><td colspan="4" class="p-3 text-center text-gray-400">No credit customers yet.</td></tr>'}
+                </tbody></table></div>
+                <p class="text-[10px] text-gray-500 mt-2">Ledger is calculated from invoices marked Credit and payments recorded here. Confirm customer name spelling is consistent.</p>`;
+            } else if (which === 'expenses') {
+                document.getElementById('module-title').innerText = '💸 Expenses Management';
+                const totalExpenses = EXPENSES.reduce((a,x)=>a+Number(x.amount||0),0);
+                content.innerHTML = `
+                <div class="bg-rose-50 rounded-xl p-3 mb-4">
+                    <h3 class="font-bold text-sm mb-2">Add Expense</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+                        <input id="expenseTitle" class="border rounded-lg p-2 text-xs" placeholder="Expense description">
+                        <select id="expenseCategory" class="border rounded-lg p-2 text-xs"><option>Rent</option><option>Electricity</option><option>Salary</option><option>Transport</option><option>Purchase</option><option>Maintenance</option><option>Other</option></select>
+                        <input id="expenseAmount" type="number" min="0.01" step="0.01" class="border rounded-lg p-2 text-xs" placeholder="Amount ₹">
+                        <button onclick="recordExpense()" class="bg-rose-600 text-white rounded-lg p-2 text-xs font-bold">SAVE EXPENSE</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center mb-2"><b class="text-sm">Total Expenses</b><b class="text-rose-600">₹${totalExpenses.toFixed(2)}</b></div>
+                <div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="bg-slate-100"><th class="p-2 text-left">Date</th><th class="p-2 text-left">Description</th><th class="p-2">Category</th><th class="p-2 text-right">Amount</th></tr></thead><tbody>
+                ${[...EXPENSES].reverse().map(x=>`<tr class="border-b"><td class="p-2">${new Date(x.time).toLocaleDateString('en-IN')}</td><td class="p-2">${escapeHtml(x.title)}</td><td class="p-2">${escapeHtml(x.category)}</td><td class="p-2 text-right">₹${Number(x.amount).toFixed(2)}</td></tr>`).join('') || '<tr><td colspan="4" class="p-3 text-center text-gray-400">No expenses entered.</td></tr>'}
+                </tbody></table></div>`;
+            } else if (which === 'purchases') {
+                document.getElementById('module-title').innerText = '🛒 Purchase Entry & Supplier Bills';
+                const supplierNames = [...new Set(PURCHASES.map(x=>x.supplier).filter(Boolean))];
+                content.innerHTML = `<div class="bg-orange-50 rounded-xl p-3 mb-4"><h3 class="font-bold text-sm mb-2">Record Stock Purchase</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2"><input id="purchaseSupplier" list="supplier-list" class="border rounded-lg p-2 text-xs" placeholder="Supplier name"><input id="purchaseItem" list="purchase-item-list" class="border rounded-lg p-2 text-xs" placeholder="Item name"><input id="purchaseBarcode" class="border rounded-lg p-2 text-xs" placeholder="Barcode (optional)"><input id="purchaseQty" type="number" min="0.01" step="0.01" class="border rounded-lg p-2 text-xs" placeholder="Quantity"><input id="purchaseCost" type="number" min="0" step="0.01" class="border rounded-lg p-2 text-xs" placeholder="Cost per unit ₹"><input id="purchasePaid" type="number" min="0" step="0.01" class="border rounded-lg p-2 text-xs" placeholder="Paid now ₹"><select id="purchaseMode" class="border rounded-lg p-2 text-xs"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Credit</option></select><button onclick="recordPurchase()" class="bg-orange-600 text-white rounded-lg p-2 text-xs font-bold">SAVE PURCHASE</button></div>
+                <datalist id="supplier-list">${supplierNames.map(n=>`<option value="${escapeHtml(n)}">`).join('')}</datalist><datalist id="purchase-item-list">${INVENTORY.map(i=>`<option value="${escapeHtml(i.name)}">`).join('')}</datalist></div>
+                <div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="bg-slate-100"><th class="p-2">Date</th><th class="p-2 text-left">Supplier</th><th class="p-2 text-left">Item</th><th class="p-2">Qty</th><th class="p-2 text-right">Total</th><th class="p-2 text-right">Due</th></tr></thead><tbody>${[...PURCHASES].reverse().map(x=>`<tr class="border-b"><td class="p-2">${new Date(x.time).toLocaleDateString('en-IN')}</td><td class="p-2">${escapeHtml(x.supplier)}</td><td class="p-2">${escapeHtml(x.item)}</td><td class="p-2 text-center">${Number(x.qty)}</td><td class="p-2 text-right">₹${Number(x.total).toFixed(2)}</td><td class="p-2 text-right text-rose-600">₹${Number(x.due).toFixed(2)}</td></tr>`).join('') || '<tr><td colspan="6" class="p-3 text-center text-gray-400">No purchases entered.</td></tr>'}</tbody></table></div>`;
+            } else if (which === 'suppliers') {
+                document.getElementById('module-title').innerText = '🏭 Supplier Ledger & Payments';
+                const names = [...new Set([...PURCHASES.map(x=>x.supplier), ...SUPPLIER_PAYMENTS.map(x=>x.supplier)].filter(Boolean))];
+                const rows = names.map(name=>{ const bought=PURCHASES.filter(x=>x.supplier===name).reduce((a,x)=>a+Number(x.total||0),0)-PURCHASE_RETURNS.filter(x=>x.supplier===name).reduce((a,x)=>a+Number(x.total||0),0); const paidOnBills=PURCHASES.filter(x=>x.supplier===name).reduce((a,x)=>a+Number(x.paid||0),0); const extra=SUPPLIER_PAYMENTS.filter(x=>x.supplier===name).reduce((a,x)=>a+Number(x.amount||0),0); return {name,bought,paid:paidOnBills+extra,due:Math.max(0,bought-paidOnBills-extra)}; });
+                content.innerHTML = `<div class="bg-amber-50 rounded-xl p-3 mb-4"><h3 class="font-bold text-sm mb-2">Pay Supplier</h3><div class="grid grid-cols-1 md:grid-cols-4 gap-2"><input id="supplierPayName" list="supplier-pay-list" class="border rounded-lg p-2 text-xs" placeholder="Supplier name"><input id="supplierPayAmount" type="number" min="0.01" step="0.01" class="border rounded-lg p-2 text-xs" placeholder="Payment ₹"><select id="supplierPayMode" class="border rounded-lg p-2 text-xs"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Card</option></select><button onclick="recordSupplierPayment()" class="bg-amber-700 text-white rounded-lg p-2 text-xs font-bold">SAVE PAYMENT</button></div><datalist id="supplier-pay-list">${names.map(n=>`<option value="${escapeHtml(n)}">`).join('')}</datalist></div>
+                <div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="bg-slate-100"><th class="p-2 text-left">Supplier</th><th class="p-2 text-right">Purchases</th><th class="p-2 text-right">Paid</th><th class="p-2 text-right">Balance Due</th></tr></thead><tbody>${rows.map(r=>`<tr class="border-b"><td class="p-2">${escapeHtml(r.name)}</td><td class="p-2 text-right">₹${r.bought.toFixed(2)}</td><td class="p-2 text-right">₹${r.paid.toFixed(2)}</td><td class="p-2 text-right font-bold text-rose-600">₹${r.due.toFixed(2)}</td></tr>`).join('') || '<tr><td colspan="4" class="p-3 text-center text-gray-400">No supplier records yet.</td></tr>'}</tbody></table></div><p class="text-[10px] text-gray-500 mt-2">Supplier balance is calculated from recorded purchases minus payments. Keep supplier names consistent.</p>`;
+            } else if (which === 'returns') {
+                document.getElementById('module-title').innerText = '↩️ Sales & Purchase Returns';
+                const itemOptions = INVENTORY.map(i=>`<option value="${escapeHtml(i.name)}">`).join('');
+                const suppliers = [...new Set(PURCHASES.map(x=>x.supplier).filter(Boolean))];
+                content.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="bg-cyan-50 rounded-xl p-3"><h3 class="font-bold text-sm mb-2">Customer Sales Return</h3><div class="grid gap-2"><input id="srCustomer" class="border rounded-lg p-2 text-xs" placeholder="Customer name"><input id="srItem" list="return-items" class="border rounded-lg p-2 text-xs" placeholder="Returned item"><input id="srQty" type="number" min="0.01" step="0.01" class="border rounded-lg p-2 text-xs" placeholder="Quantity"><input id="srRate" type="number" min="0" step="0.01" class="border rounded-lg p-2 text-xs" placeholder="Refund / sale price per unit"><select id="srMethod" class="border rounded-lg p-2 text-xs"><option>Cash Refund</option><option>Customer Credit</option></select><button onclick="recordSalesReturn()" class="bg-cyan-700 text-white rounded-lg p-2 text-xs font-bold">SAVE CUSTOMER RETURN</button></div></div>
+                <div class="bg-orange-50 rounded-xl p-3"><h3 class="font-bold text-sm mb-2">Return Item to Supplier</h3><div class="grid gap-2"><input id="prSupplier" list="return-suppliers" class="border rounded-lg p-2 text-xs" placeholder="Supplier name"><input id="prItem" list="return-items" class="border rounded-lg p-2 text-xs" placeholder="Returned item"><input id="prQty" type="number" min="0.01" step="0.01" class="border rounded-lg p-2 text-xs" placeholder="Quantity"><input id="prRate" type="number" min="0" step="0.01" class="border rounded-lg p-2 text-xs" placeholder="Purchase cost per unit"><select id="prMethod" class="border rounded-lg p-2 text-xs"><option>Supplier Credit</option><option>Cash Refund</option></select><button onclick="recordPurchaseReturn()" class="bg-orange-600 text-white rounded-lg p-2 text-xs font-bold">SAVE PURCHASE RETURN</button></div></div></div>
+                <datalist id="return-items">${itemOptions}</datalist><datalist id="return-suppliers">${suppliers.map(n=>`<option value="${escapeHtml(n)}">`).join('')}</datalist>
+                <div class="mt-4"><h3 class="font-bold text-sm mb-2">Return History</h3><div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="bg-slate-100"><th class="p-2">Type</th><th class="p-2">Date</th><th class="p-2">Party / Item</th><th class="p-2 text-right">Qty</th><th class="p-2 text-right">Amount</th></tr></thead><tbody>${[...SALES_RETURNS.map(x=>({...x,type:'Customer Return',party:x.customer})),...PURCHASE_RETURNS.map(x=>({...x,type:'Purchase Return',party:x.supplier}))].sort((a,b)=>new Date(b.time)-new Date(a.time)).map(x=>`<tr class="border-b"><td class="p-2">${x.type}</td><td class="p-2">${new Date(x.time).toLocaleDateString('en-IN')}</td><td class="p-2">${escapeHtml(x.party)} / ${escapeHtml(x.item)}</td><td class="p-2 text-right">${x.qty}</td><td class="p-2 text-right">₹${Number(x.total).toFixed(2)}</td></tr>`).join('')||'<tr><td colspan="5" class="p-3 text-center text-gray-400">No returns recorded.</td></tr>'}</tbody></table></div></div>`;
+            } else {
+                document.getElementById('module-title').innerText = '📊 Business Reports';
+                const salesReturnTotal = SALES_RETURNS.reduce((a,x)=>a+Number(x.total||0),0);
+                const salesReturnCost = SALES_RETURNS.reduce((a,x)=>a+Number(x.costTotal||0),0);
+                const revenue = Math.max(0, SALES.reduce((a,x)=>a+Number(x.amount||0),0)-salesReturnTotal);
+                const cost = Math.max(0, SALES.reduce((a,x)=>a+Number(x.costTotal||0),0)-salesReturnCost);
+                const grossProfit = revenue-cost;
+                const expenseTotal = EXPENSES.reduce((a,x)=>a+Number(x.amount||0),0);
+                const profit = grossProfit-expenseTotal;
+                const credit = SALES.filter(x=>x.payment==='Credit').reduce((a,x)=>a+Number(x.amount||0),0);
+                const received = RECEIPTS.reduce((a,x)=>a+Number(x.amount||0),0);
+                const purchaseTotal = Math.max(0, PURCHASES.reduce((a,x)=>a+Number(x.total||0),0)-PURCHASE_RETURNS.reduce((a,x)=>a+Number(x.total||0),0));
+                const supplierDue = Math.max(0, purchaseTotal - PURCHASES.reduce((a,x)=>a+Number(x.paid||0),0) - SUPPLIER_PAYMENTS.reduce((a,x)=>a+Number(x.amount||0),0));
+                content.innerHTML = `<div class="erp-action mb-4"><button onclick="printReport('all')" class="bg-indigo-700 text-white">⬇ DOWNLOAD ALL REPORTS PDF</button><button onclick="printReport('summary')" class="bg-slate-700 text-white">⬇ PROFIT & LOSS PDF</button><button onclick="printReport('sales')" class="bg-blue-700 text-white">⬇ SALES PDF</button><button onclick="printReport('customers')" class="bg-cyan-700 text-white">⬇ CUSTOMER LEDGER PDF</button><button onclick="printReport('suppliers')" class="bg-amber-700 text-white">⬇ SUPPLIER LEDGER PDF</button><button onclick="printReport('purchases')" class="bg-orange-700 text-white">⬇ PURCHASE PDF</button><button onclick="printReport('expenses')" class="bg-rose-700 text-white">⬇ EXPENSE PDF</button><button onclick="printReport('returns')" class="bg-teal-700 text-white">⬇ RETURNS PDF</button><button onclick="printReport('stock')" class="bg-slate-700 text-white">⬇ STOCK PDF</button></div><div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="bg-slate-50 p-3 rounded-xl"><p class="text-xs text-gray-500">Total Sales</p><b>₹${revenue.toFixed(2)}</b></div>
+                    <div class="bg-slate-50 p-3 rounded-xl"><p class="text-xs text-gray-500">Estimated Cost</p><b>₹${cost.toFixed(2)}</b></div>
+                    <div class="bg-slate-50 p-3 rounded-xl"><p class="text-xs text-gray-500">Gross Profit</p><b>₹${grossProfit.toFixed(2)}</b></div>
+                    <div class="bg-slate-50 p-3 rounded-xl"><p class="text-xs text-gray-500">Expenses</p><b>₹${expenseTotal.toFixed(2)}</b></div>
+                    <div class="bg-slate-50 p-3 rounded-xl"><p class="text-xs text-gray-500">Estimated Net Profit</p><b>₹${profit.toFixed(2)}</b></div>
+                    <div class="bg-slate-50 p-3 rounded-xl"><p class="text-xs text-gray-500">Credit Sales</p><b>₹${credit.toFixed(2)}</b></div>
+                    <div class="bg-slate-50 p-3 rounded-xl"><p class="text-xs text-gray-500">Payments Received</p><b>₹${received.toFixed(2)}</b></div><div class="bg-slate-50 p-3 rounded-xl"><p class="text-xs text-gray-500">Stock Purchases</p><b>₹${purchaseTotal.toFixed(2)}</b></div><div class="bg-slate-50 p-3 rounded-xl"><p class="text-xs text-gray-500">Supplier Due</p><b>₹${supplierDue.toFixed(2)}</b></div>
+                </div><p class="text-[11px] text-gray-500 mt-3">Net profit is an estimate: sales minus item cost and recorded expenses. It excludes tax adjustments, returns, unpaid supplier bills and other accounting adjustments.</p>`;
+            }
+            panel.scrollIntoView({behavior:'smooth', block:'start'});
+        }
+
+
+        function downloadStockExcel() {
+            if (typeof XLSX === 'undefined') { alert('Excel library load nahi hui. Internet on karke dobara try karein.'); return; }
+            const rows = INVENTORY.map(i => ({
+                Item: i.name || '', HSN: i.hsn || '', Cost: Number(i.cost || 0),
+                Price: Number(i.price || 0), Qty: Number(i.qty || 0), Barcode: i.barcode || ''
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows, {header:['Item','HSN','Cost','Price','Qty','Barcode']});
+            ws['!cols'] = [{wch:28},{wch:14},{wch:14},{wch:14},{wch:12},{wch:22}];
+            const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Stock List');
+            XLSX.writeFile(wb, 'ERP_Stock_List_' + new Date().toISOString().slice(0,10) + '.xlsx');
+        }
+
+        function printReport(type) {
+            const money = n => '₹' + Number(n || 0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+            const qty = n => Number(n || 0).toLocaleString('en-IN',{maximumFractionDigits:3});
+            const date = v => v ? new Date(v).toLocaleDateString('en-IN') : '-';
+            const timeValue = x => x.time || x.id || Date.now();
+            const shop = escapeHtml(SETTINGS.shopName || 'ULTIMATE ERP');
+            const address = escapeHtml(SETTINGS.shopAddress || '');
+            const mobile = escapeHtml(SETTINGS.shopMobile || '');
+            const now = new Date();
+            const generated = now.toLocaleString('en-IN');
+            const table = (headers, rows, totals = null) => `
+                <table><thead><tr>${headers.map(h=>`<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
+                <tbody>${rows.length ? rows.map(r=>`<tr>${r.map(c=>`<td>${c == null ? '' : c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${headers.length}" class="empty">No records found</td></tr>`}
+                ${totals ? `<tr class="total-row">${totals.map(c=>`<td>${c == null ? '' : c}</td>`).join('')}</tr>` : ''}</tbody></table>`;
+            const section = (title, subtitle, content) => `<section class="report-section"><div class="report-title"><div class="shop">${shop}</div><h2>${escapeHtml(title)}</h2><div class="subtitle">${escapeHtml(subtitle || 'All Records')}</div><div class="period">Generated: ${generated}</div></div>${content}</section>`;
+            const salesReturnTotal = SALES_RETURNS.reduce((a,x)=>a+Number(x.total||0),0);
+            const salesReturnCost = SALES_RETURNS.reduce((a,x)=>a+Number(x.costTotal||0),0);
+            const revenue = Math.max(0, SALES.reduce((a,x)=>a+Number(x.amount||0),0)-salesReturnTotal);
+            const cost = Math.max(0, SALES.reduce((a,x)=>a+Number(x.costTotal||0),0)-salesReturnCost);
+            const expensesTotal = EXPENSES.reduce((a,x)=>a+Number(x.amount||0),0);
+            const gross = revenue-cost, net = gross-expensesTotal;
+            const purchaseTotal = Math.max(0,PURCHASES.reduce((a,x)=>a+Number(x.total||0),0)-PURCHASE_RETURNS.reduce((a,x)=>a+Number(x.total||0),0));
+            const credit = SALES.filter(x=>x.payment==='Credit').reduce((a,x)=>a+Number(x.amount||0),0);
+            const received = RECEIPTS.reduce((a,x)=>a+Number(x.amount||0),0);
+            const customerNames = [...new Set([...SALES.map(x=>(x.customer||'Walk-in').trim()),...RECEIPTS.map(x=>(x.customer||'').trim())].filter(Boolean))];
+            const customerRows = customerNames.map(name=>{
+                const sold=SALES.filter(x=>(x.customer||'Walk-in').trim()===name).reduce((a,x)=>a+Number(x.amount||0),0);
+                const returned=SALES_RETURNS.filter(x=>(x.customer||'Walk-in').trim()===name).reduce((a,x)=>a+Number(x.total||0),0);
+                const paid=RECEIPTS.filter(x=>(x.customer||'').trim()===name).reduce((a,x)=>a+Number(x.amount||0),0);
+                return [escapeHtml(name),money(sold),money(returned),money(paid),money(Math.max(0,sold-returned-paid))];
+            });
+            const supplierNames = [...new Set([...PURCHASES.map(x=>x.supplier),...SUPPLIER_PAYMENTS.map(x=>x.supplier)].filter(Boolean))];
+            const supplierRows = supplierNames.map(name=>{
+                const bought=PURCHASES.filter(x=>x.supplier===name).reduce((a,x)=>a+Number(x.total||0),0);
+                const returned=PURCHASE_RETURNS.filter(x=>x.supplier===name).reduce((a,x)=>a+Number(x.total||0),0);
+                const paid=PURCHASES.filter(x=>x.supplier===name).reduce((a,x)=>a+Number(x.paid||0),0)+SUPPLIER_PAYMENTS.filter(x=>x.supplier===name).reduce((a,x)=>a+Number(x.amount||0),0);
+                return [escapeHtml(name),money(bought),money(returned),money(paid),money(Math.max(0,bought-returned-paid))];
+            });
+            const salesLines = [];
+            [...SALES].sort((a,b)=>new Date(timeValue(a))-new Date(timeValue(b))).forEach(x=>{
+                (x.items||[]).forEach(i=>salesLines.push([date(timeValue(x)),escapeHtml(x.invoice||''),escapeHtml(x.customer||'Walk-in'),escapeHtml(i.name||''),qty(i.qty),money(i.price),money(i.total||Number(i.qty||0)*Number(i.price||0)),escapeHtml(x.payment||'-')]));
+            });
+            const purchaseLines = [...PURCHASES].sort((a,b)=>new Date(timeValue(a))-new Date(timeValue(b))).map(x=>[date(timeValue(x)),escapeHtml(x.memo||x.invoice||''),escapeHtml(x.supplier||''),escapeHtml(x.item||''),qty(x.qty),money(x.cost),money(x.total),money(x.paid),money(x.due)]);
+            const expenseLines = [...EXPENSES].sort((a,b)=>new Date(timeValue(a))-new Date(timeValue(b))).map(x=>[date(timeValue(x)),escapeHtml(x.title||''),escapeHtml(x.category||''),money(x.amount)]);
+            const returnLines = [...SALES_RETURNS.map(x=>({...x,type:'Customer Return',party:x.customer||''})),...PURCHASE_RETURNS.map(x=>({...x,type:'Purchase Return',party:x.supplier||''}))].sort((a,b)=>new Date(timeValue(a))-new Date(timeValue(b))).map(x=>[escapeHtml(x.type),date(timeValue(x)),escapeHtml(x.party),escapeHtml(x.item||''),qty(x.qty),money(x.rate),money(x.total)]);
+            const stockLines = INVENTORY.map(i=>[escapeHtml(i.name||''),escapeHtml(i.hsn||''),money(i.cost),money(i.price),qty(i.qty),escapeHtml(i.barcode||'')]);
+            const sections = {};
+            sections.summary = section('Profit & Loss Summary','Business Performance',table(['Particulars','Amount'],[['Net Sales (after returns)',money(revenue)],['Estimated Cost of Goods Sold',money(cost)],['Gross Profit',money(gross)],['Operating Expenses',money(expensesTotal)],['Estimated Net Profit',money(net)],['Credit Sales',money(credit)],['Customer Payments Received',money(received)],['Stock Purchases (after returns)',money(purchaseTotal)],['Supplier Due',money(Math.max(0,PURCHASES.reduce((a,x)=>a+Number(x.total||0),0)-PURCHASE_RETURNS.reduce((a,x)=>a+Number(x.total||0),0)-PURCHASES.reduce((a,x)=>a+Number(x.paid||0),0)-SUPPLIER_PAYMENTS.reduce((a,x)=>a+Number(x.amount||0),0)))]], [['TOTAL / NET',money(net)]]));
+            sections.sales = section('Sales by Customer Detail','Sales Register',table(['Date','Invoice No.','Customer','Item','Qty','Sales Price','Amount','Payment'],salesLines,['','','','TOTAL',qty(SALES.reduce((a,x)=>a+(x.items||[]).reduce((b,i)=>b+Number(i.qty||0),0),0)),'',money(SALES.reduce((a,x)=>a+Number(x.amount||0),0)),'']));
+            sections.stock = section('Stock on Hand','Inventory Valuation',table(['Item','HSN/SAC','Cost Price','Selling Price','Qty','Barcode'],stockLines,['','','','','TOTAL '+qty(INVENTORY.reduce((a,x)=>a+Number(x.qty||0),0)),'']));
+            sections.customers = section('Customer Ledger','Customer-wise Account Summary',table(['Customer Name','Sales','Sales Return','Received','Balance Due'],customerRows,['GRAND TOTAL',money(customerRows.reduce((a,r)=>a+Number(String(r[1]).replace(/[₹,]/g,'')),0)),money(customerRows.reduce((a,r)=>a+Number(String(r[2]).replace(/[₹,]/g,'')),0)),money(customerRows.reduce((a,r)=>a+Number(String(r[3]).replace(/[₹,]/g,'')),0)),money(customerRows.reduce((a,r)=>a+Number(String(r[4]).replace(/[₹,]/g,'')),0))]));
+            sections.suppliers = section('Purchases by Vendor Detail','Supplier-wise Account Summary',table(['Vendor / Supplier','Purchases','Purchase Return','Paid','Balance Due'],supplierRows,['GRAND TOTAL',money(supplierRows.reduce((a,r)=>a+Number(String(r[1]).replace(/[₹,]/g,'')),0)),money(supplierRows.reduce((a,r)=>a+Number(String(r[2]).replace(/[₹,]/g,'')),0)),money(supplierRows.reduce((a,r)=>a+Number(String(r[3]).replace(/[₹,]/g,'')),0)),money(supplierRows.reduce((a,r)=>a+Number(String(r[4]).replace(/[₹,]/g,'')),0))]));
+            sections.purchases = section('Purchases by Vendor Detail','Purchase Register',table(['Date','Memo / Ref.','Vendor','Item','Qty','Unit Cost','Amount','Paid','Due'],purchaseLines,['','','','TOTAL',qty(PURCHASES.reduce((a,x)=>a+Number(x.qty||0),0)),'',money(PURCHASES.reduce((a,x)=>a+Number(x.total||0),0)),money(PURCHASES.reduce((a,x)=>a+Number(x.paid||0),0)),money(PURCHASES.reduce((a,x)=>a+Number(x.due||0),0))]));
+            sections.expenses = section('Expenses by Detail','Expense Register',table(['Date','Memo / Description','Category','Amount'],expenseLines,['','','TOTAL',money(expensesTotal)]));
+            sections.returns = section('Sales & Purchase Returns Detail','Returns Register',table(['Return Type','Date','Customer / Vendor','Item','Qty','Unit Rate','Amount'],returnLines,['','','','TOTAL',qty([...SALES_RETURNS,...PURCHASE_RETURNS].reduce((a,x)=>a+Number(x.qty||0),0)),'',money([...SALES_RETURNS,...PURCHASE_RETURNS].reduce((a,x)=>a+Number(x.total||0),0))]));
+            const chosen = type==='all' ? ['summary','sales','stock','customers','suppliers','purchases','expenses','returns'] : [type];
+            const labels = {summary:'Profit & Loss',sales:'Sales Detail',stock:'Stock Report',customers:'Customer Ledger',suppliers:'Supplier Ledger',purchases:'Purchase Detail',expenses:'Expense Report',returns:'Returns Report'};
+            const body = chosen.map(k=>sections[k]||'').join('');
+            const w = window.open('','_blank','width=1100,height=800');
+            if(!w){alert('PDF banane ke liye popup allow karein.');return;}
+            w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${shop} - ${type==='all'?'All Reports':labels[type]||'Report'}</title><style>
+                *{box-sizing:border-box}body{font:11px Arial,Helvetica,sans-serif;color:#111;background:#fff;margin:0}
+                .report-section{padding:18px 22px 30px;page-break-after:always;break-after:page;min-height:180mm}
+                .report-section:last-child{page-break-after:auto;break-after:auto}
+                .report-title{text-align:center;border-bottom:3px double #111;padding:0 0 10px;margin-bottom:18px}
+                .shop{font-size:17px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+                h2{font-size:19px;margin:5px 0 2px;font-weight:800}
+                .subtitle{font-size:13px;font-weight:700}.period{font-size:10px;margin-top:5px;color:#333}
+                table{width:100%;border-collapse:collapse;margin-top:12px;table-layout:auto}
+                thead{display:table-header-group}tfoot{display:table-footer-group}
+                th{font-size:10px;font-weight:800;text-align:center;border-top:1px solid #111;border-bottom:2px solid #111;padding:8px 5px;white-space:nowrap}
+                td{font-size:10px;padding:7px 5px;border-bottom:1px solid #d7d7d7;vertical-align:top}
+                td:nth-child(n+5){text-align:right}tbody tr{page-break-inside:avoid;break-inside:avoid}
+                .total-row td{font-weight:800;border-top:2px solid #111;border-bottom:3px double #111;background:#f4f4f4}
+                .empty{text-align:center!important;padding:18px;color:#555}
+                @page{size:A4 landscape;margin:10mm}
+                @media print{.no-print{display:none!important}.report-section{padding:0;min-height:0}}
+                .actions{padding:18px;text-align:center}.actions button{background:#172554;color:#fff;border:0;border-radius:5px;padding:12px 22px;font-weight:800}
+            </style></head><body>${body}<div class="actions no-print"><button onclick="window.print()">PRINT / SAVE AS PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);
+            w.document.close();
+        }
+
+        function filterStockRows() {
+            const q=(document.getElementById('stockSearch')?.value||'').trim().toLowerCase();
+            document.querySelectorAll('.stock-row').forEach(r=>r.style.display=r.dataset.search.includes(q)?'':'none');
+        }
+        function recordSalesReturn() {
+            const customer=document.getElementById('srCustomer').value.trim()||'Walk-in', name=document.getElementById('srItem').value.trim(), qty=Number(document.getElementById('srQty').value), rate=Number(document.getElementById('srRate').value);
+            const item=INVENTORY.find(x=>x.name.toLowerCase()===name.toLowerCase());
+            if(!item||qty<=0||rate<0||!Number.isFinite(qty)||!Number.isFinite(rate)){alert('Valid item, quantity aur refund rate enter karein.');return;}
+            const sold=SALES.reduce((sum,s)=>sum+(s.items||[]).filter(i=>i.name.toLowerCase()===name.toLowerCase()).reduce((a,i)=>a+Number(i.qty||0),0),0);
+            const already=SALES_RETURNS.filter(r=>r.item.toLowerCase()===name.toLowerCase()).reduce((a,r)=>a+Number(r.qty||0),0);
+            if(qty>Math.max(0,sold-already)){alert('Return quantity sold quantity se zyada hai.');return;}
+            const total=qty*rate, costTotal=qty*Number(item.cost||0); item.qty=Number(item.qty||0)+qty;
+            SALES_RETURNS.push({id:Date.now(),customer,item:name,qty,rate,total,costTotal,method:document.getElementById('srMethod').value,time:new Date().toISOString()});
+            localStorage.setItem('mySalesReturns',JSON.stringify(SALES_RETURNS)); localStorage.setItem('myStock',JSON.stringify(INVENTORY)); showModule('returns');
+        }
+        function recordPurchaseReturn() {
+            const supplier=document.getElementById('prSupplier').value.trim(), name=document.getElementById('prItem').value.trim(), qty=Number(document.getElementById('prQty').value), rate=Number(document.getElementById('prRate').value);
+            const item=INVENTORY.find(x=>x.name.toLowerCase()===name.toLowerCase());
+            if(!supplier||!item||qty<=0||qty>Number(item.qty||0)||rate<0||!Number.isFinite(qty)||!Number.isFinite(rate)){alert('Supplier, valid item/quantity aur return cost enter karein. Stock se zyada return nahi kar sakte.');return;}
+            const total=qty*rate; item.qty=Number(item.qty||0)-qty;
+            PURCHASE_RETURNS.push({id:Date.now(),supplier,item:name,qty,rate,total,time:new Date().toISOString()});
+            localStorage.setItem('myPurchaseReturns',JSON.stringify(PURCHASE_RETURNS)); localStorage.setItem('myStock',JSON.stringify(INVENTORY)); showModule('returns');
+        }
+        function viewSavedBill(id) {
+            const sale=SALES.find(x=>Number(x.id)===Number(id)); if(!sale){alert('Bill not found.');return;}
+            const rows=(sale.items||[]).map(i=>`<tr><td>${escapeHtml(i.name)}</td><td>${escapeHtml(i.hsn||'')}</td><td>${Number(i.qty)}</td><td>₹${Number(i.price).toFixed(2)}</td><td>₹${Number(i.total||i.qty*i.price).toFixed(2)}</td></tr>`).join('');
+            const w=window.open('','_blank','width=800,height=900'); if(!w){alert('Popup allow karein.');return;}
+            w.document.write(`<!doctype html><html><head><title>${escapeHtml(sale.invoice||'Invoice')}</title><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:14px Arial;padding:24px;color:#111}h1{margin:0 0 8px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border:1px solid #ddd;padding:9px;text-align:left}th{background:#f1f5f9}.total{text-align:right;font-size:22px;font-weight:bold;margin-top:20px}.muted{color:#666}@media print{button{display:none}}</style></head><body><h1>${escapeHtml(SETTINGS.shopName||'OFFICIAL STORE')}</h1><p class="muted">${escapeHtml(SETTINGS.shopAddress||'')}</p><h2>TAX INVOICE</h2><p>Invoice: ${escapeHtml(sale.invoice||'')}<br>Date: ${new Date(sale.time||sale.id).toLocaleString('en-IN')}<br>Customer: ${escapeHtml(sale.customer||'Walk-in')}<br>Payment: ${escapeHtml(sale.payment||'-')}</p><table><thead><tr><th>Item</th><th>HSN</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table><div class="total">TOTAL: ₹${Number(sale.amount||0).toFixed(2)}</div><button onclick="window.print()" style="padding:12px 20px;margin-top:20px">PRINT THIS BILL</button></body></html>`); w.document.close();
+        }
+        function hideModules() { document.getElementById('module-panel').classList.add('hidden'); }
+        function escapeHtml(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+        function recordPurchase() {
+            if (currentRole !== 'admin') { alert('Only Admin can record purchases.'); return; }
+            const supplier=document.getElementById('purchaseSupplier').value.trim(), name=document.getElementById('purchaseItem').value.trim();
+            const qty=Number(document.getElementById('purchaseQty').value), cost=Number(document.getElementById('purchaseCost').value), paid=Number(document.getElementById('purchasePaid').value||0), barcode=document.getElementById('purchaseBarcode').value.trim();
+            if(!supplier||!name||!Number.isFinite(qty)||qty<=0||!Number.isFinite(cost)||cost<0||!Number.isFinite(paid)||paid<0){alert('Supplier, item, valid quantity and cost enter karein.');return;}
+            const total=qty*cost; if(paid>total && !confirm('Paid amount purchase total se zyada hai. Continue?')) return;
+            let item=INVENTORY.find(x=>x.name.toLowerCase()===name.toLowerCase());
+            if(!item){item={name,hsn:'',cost,price:0,qty:0,barcode};INVENTORY.push(item);} 
+            const oldQty=Number(item.qty||0), oldCost=Number(item.cost||0); item.cost=(oldQty+qty)>0?((oldQty*oldCost)+(qty*cost))/(oldQty+qty):cost; item.qty=oldQty+qty; if(barcode) item.barcode=barcode;
+            PURCHASES.push({id:Date.now(),supplier,item:name,qty,cost,total,paid,due:Math.max(0,total-paid),mode:document.getElementById('purchaseMode').value,time:new Date().toISOString()});
+            localStorage.setItem('myStock',JSON.stringify(INVENTORY)); localStorage.setItem('myPurchases',JSON.stringify(PURCHASES)); updateDatalist(); showModule('purchases');
+        }
+        function recordSupplierPayment(){
+            const supplier=document.getElementById('supplierPayName').value.trim(), amount=Number(document.getElementById('supplierPayAmount').value);
+            if(!supplier||!Number.isFinite(amount)||amount<=0){alert('Supplier name aur valid payment enter karein.');return;}
+            SUPPLIER_PAYMENTS.push({id:Date.now(),supplier,amount,mode:document.getElementById('supplierPayMode').value,time:new Date().toISOString()});
+            localStorage.setItem('mySupplierPayments',JSON.stringify(SUPPLIER_PAYMENTS)); showModule('suppliers');
+        }
+
+        function recordReceipt() {
+            const customer = document.getElementById('receiptCustomer').value.trim();
+            const amount = Number(document.getElementById('receiptAmount').value);
+            if (!customer || !Number.isFinite(amount) || amount <= 0) { alert("Enter customer name and a valid amount."); return; }
+            const creditTotal = SALES.filter(x => x.payment === 'Credit' && (x.customer || 'Walk-in').trim() === customer).reduce((a,x)=>a+Number(x.amount||0),0);
+            const alreadyPaid = RECEIPTS.filter(x => x.customer === customer).reduce((a,x)=>a+Number(x.amount||0),0);
+            if (amount > Math.max(0, creditTotal-alreadyPaid) && !confirm("Payment is greater than the recorded credit balance. Save anyway as advance?")) return;
+            RECEIPTS.push({id:Date.now(), customer, amount, mode:document.getElementById('receiptMode').value, time:new Date().toISOString()});
+            localStorage.setItem('myReceipts', JSON.stringify(RECEIPTS));
+            showModule('customers');
+        }
+
+        function recordExpense() {
+            const title = document.getElementById('expenseTitle').value.trim();
+            const amount = Number(document.getElementById('expenseAmount').value);
+            if (!title || !Number.isFinite(amount) || amount <= 0) { alert("Enter expense description and a valid amount."); return; }
+            EXPENSES.push({id:Date.now(), title, category:document.getElementById('expenseCategory').value, amount, time:new Date().toISOString()});
+            localStorage.setItem('myExpenses', JSON.stringify(EXPENSES));
+            showModule('expenses');
+        }
+
+        function setMode(m) { document.getElementById('bill-print').className = (m === 'thermal') ? "thermal-size shadow-xl" : "a4-page shadow-xl"; }
+    </script>
+</body>
+</html>
