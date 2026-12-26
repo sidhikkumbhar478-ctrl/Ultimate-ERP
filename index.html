@@ -117,6 +117,11 @@
                         <input id="stockBarcode" class="border rounded-lg p-2 text-xs" placeholder="Barcode (optional)">
                     </div>
                     <button onclick="saveStockItem()" class="mt-2 bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-bold">SAVE STOCK ITEM</button>
+                <div class="bg-red-50 border border-red-200 p-3 rounded-lg md:col-span-2">
+                    <h4 class="text-sm font-black text-red-700">CLEAR TEST DATA</h4>
+                    <p class="text-xs text-red-600 mt-1">Test records clear honge. PIN, Settings, Logo aur Excel import information safe rahengi.</p>
+                    <button onclick="clearTestData()" class="mt-2 bg-red-600 text-white px-4 py-2 rounded-lg text-xs font-bold">CLEAR TEST DATA</button>
+                </div>
                 </div>
             </div>
         </div>
@@ -502,6 +507,24 @@
         function createBackup() {
             const blob = new Blob([JSON.stringify({inv: INVENTORY, sales: SALES, receipts: RECEIPTS, expenses: EXPENSES, purchases: PURCHASES, supplierPayments: SUPPLIER_PAYMENTS, salesReturns: SALES_RETURNS, purchaseReturns: PURCHASE_RETURNS, settings: SETTINGS, logo: localStorage.getItem('erpLogo') || "", stockExcelImportMeta: getExcelImportMeta()}, null, 2)], {type: 'application/json'});
             const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = "ERP_Full_Backup.json"; a.click();
+        }
+
+        function clearTestData() {
+            if (currentRole !== "admin") { alert("Only Admin can clear data."); return; }
+            if (!confirm("WARNING: All stock, sales, receipts, expenses, purchases, payments and returns records will be cleared. Continue?")) return;
+            if (!confirm("FINAL CONFIRMATION: Backup bana liya hai? Test records permanently clear honge.")) return;
+            INVENTORY = []; SALES = []; RECEIPTS = []; EXPENSES = [];
+            PURCHASES = []; SUPPLIER_PAYMENTS = []; SALES_RETURNS = []; PURCHASE_RETURNS = [];
+            localStorage.setItem("myStock", JSON.stringify(INVENTORY));
+            localStorage.setItem("mySales", JSON.stringify(SALES));
+            localStorage.setItem("myReceipts", JSON.stringify(RECEIPTS));
+            localStorage.setItem("myExpenses", JSON.stringify(EXPENSES));
+            localStorage.setItem("myPurchases", JSON.stringify(PURCHASES));
+            localStorage.setItem("mySupplierPayments", JSON.stringify(SUPPLIER_PAYMENTS));
+            localStorage.setItem("mySalesReturns", JSON.stringify(SALES_RETURNS));
+            localStorage.setItem("myPurchaseReturns", JSON.stringify(PURCHASE_RETURNS));
+            alert("Test data cleared. PIN, Settings, Logo and Excel import information are preserved.");
+            location.reload();
         }
 
         function toggleAppMenu(open) {
